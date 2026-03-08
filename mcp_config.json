@@ -1,0 +1,119 @@
+{
+  "name": "polymarket-mcp",
+  "version": "1.0.0",
+  "description": "Model Context Protocol server for Polymarket trading operations",
+  "author": "Manus AI",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/polymarket-mcp"
+  },
+  "tools": [
+    {
+      "name": "get_markets",
+      "description": "Get active Polymarket markets with optional filtering",
+      "category": "market_data",
+      "parameters": {
+        "limit": {
+          "type": "integer",
+          "description": "Maximum number of markets to return",
+          "default": 10
+        },
+        "query": {
+          "type": "string",
+          "description": "Search query to filter markets by topic"
+        }
+      }
+    },
+    {
+      "name": "calculate_required_balance",
+      "description": "Calculate required USDC balance for an order",
+      "category": "order_management",
+      "parameters": {
+        "price": {
+          "type": "number",
+          "description": "Token price (0-1)",
+          "required": true
+        },
+        "size": {
+          "type": "number",
+          "description": "Number of tokens",
+          "required": true
+        },
+        "side": {
+          "type": "string",
+          "enum": ["BUY", "SELL"],
+          "description": "Order direction",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "place_order",
+      "description": "Place an order on Polymarket",
+      "category": "order_management",
+      "parameters": {
+        "token_id": {
+          "type": "string",
+          "description": "Token ID to trade",
+          "required": true
+        },
+        "price": {
+          "type": "number",
+          "description": "Order price (0-1)",
+          "required": true
+        },
+        "size": {
+          "type": "number",
+          "description": "Order size",
+          "required": true
+        },
+        "side": {
+          "type": "string",
+          "enum": ["BUY", "SELL"],
+          "description": "Order direction",
+          "required": true
+        },
+        "order_type": {
+          "type": "string",
+          "enum": ["GTC", "FOK", "GTD"],
+          "description": "Order type",
+          "default": "GTC"
+        },
+        "negrisk": {
+          "type": "boolean",
+          "description": "Negative risk market flag",
+          "default": false
+        }
+      }
+    }
+  ],
+  "capabilities": {
+    "market_data": {
+      "description": "Query market information and prices",
+      "tools": ["get_markets"]
+    },
+    "order_management": {
+      "description": "Create and manage orders",
+      "tools": ["calculate_required_balance", "place_order"]
+    }
+  },
+  "authentication": {
+    "type": "environment_variables",
+    "required_variables": [
+      "POLYMARKET_PRIVATE_KEY",
+      "POLYMARKET_PROXY_ADDRESS"
+    ],
+    "optional_variables": [
+      "POLYMARKET_HOST",
+      "POLYMARKET_SIGNATURE_TYPE",
+      "POLYMARKET_CHAIN_ID"
+    ]
+  },
+  "dependencies": {
+    "py-clob-client": ">=0.1.0",
+    "mcp": ">=0.1.0",
+    "pydantic": ">=2.0.0",
+    "python-dotenv": ">=1.0.0"
+  }
+}
