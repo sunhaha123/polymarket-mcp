@@ -114,7 +114,15 @@ class PolymarketMCPServer:
             return {"error": "Polymarket client not initialized. Please configure credentials."}
         
         try:
-            markets = self.client.get_markets()
+            response = self.client.get_markets()
+            
+            # Handle dict response from API (with 'data' key)
+            if isinstance(response, dict) and 'data' in response:
+                markets = response['data']
+            elif isinstance(response, list):
+                markets = response
+            else:
+                return {"error": "Unexpected response format from API"}
             
             # Filter by query if provided
             if query:
@@ -126,17 +134,25 @@ class PolymarketMCPServer:
             # Format response
             result = []
             for market in markets:
+                # Get token IDs from market
+                token_ids = market.get('token_ids', [])
+                if not token_ids and 'tokens' in market:
+                    # Alternative: get from tokens field
+                    tokens_list = market.get('tokens', [])
+                    if isinstance(tokens_list, list) and len(tokens_list) >= 2:
+                        token_ids = [tokens_list[0].get('token_id'), tokens_list[1].get('token_id')]
+                
                 result.append({
                     "id": market.get('id'),
                     "question": market.get('question'),
                     "tokens": [
                         {
                             "type": "YES",
-                            "token_id": market.get('tokens', [{}])[0].get('token_id') if len(market.get('tokens', [])) > 0 else None
+                            "token_id": token_ids[0] if len(token_ids) > 0 else None
                         },
                         {
                             "type": "NO",
-                            "token_id": market.get('tokens', [{}])[1].get('token_id') if len(market.get('tokens', [])) > 1 else None
+                            "token_id": token_ids[1] if len(token_ids) > 1 else None
                         }
                     ]
                 })
